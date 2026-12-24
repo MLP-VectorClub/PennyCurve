@@ -1,9 +1,9 @@
-import axios from 'axios';
 import { BotCommand } from '../bot-interaction-types.js';
 import { ServerChannelName } from '../constants/server-channel-name.js';
 import { findServerTextChannelByName, getServer, isChannelName } from '../utils/client-utils.js';
 import { PhilomenaImageResponse } from '../types/philomena-api.js';
 import { respondWithDerpibooruImage } from '../utils/shared-handlers.js';
+import { getJson } from '../utils/requests.js';
 
 enum OptionName {
   QUERY = 'query',
@@ -42,7 +42,7 @@ export const derpibooruCommand: BotCommand<'db'> = {
     }
 
     logger.log(`Derpi search: ${url}`);
-    const { data } = await axios.get(url, { responseType: 'json' });
+    const data = await getJson(url);
 
     if (!responseTypeGuard(data)) throw new Error(`Malformed data received from Derpibooru: ${JSON.stringify(data)}`);
 

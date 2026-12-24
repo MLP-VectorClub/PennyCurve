@@ -22,7 +22,6 @@
     "@discordjs/rest": "^2.6.3",
     "@went.tf/discord-bot-framework": "^2.10.7",
     "ajv": "^8.20.0",
-    "axios": "^1.7.7",
     "bufferutil": "^4.0.8",
     "date-fns": "^4.1.0",
     "discord-api-types": "^0.38.56",

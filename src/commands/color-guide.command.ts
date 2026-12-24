@@ -1,7 +1,7 @@
 import { MessageFlags } from 'discord.js';
-import axios from 'axios';
 import { BotCommand } from '../bot-interaction-types.js';
 import { env } from '../env.js';
+import { getJson } from '../utils/requests.js';
 
 enum OptionName {
   QUERY = 'name',
@@ -29,13 +29,11 @@ export const colorGuideCommand: BotCommand<'cg'> = {
     const query = interaction.options.getString(OptionName.QUERY, true);
     const guideName = interaction.options.getString(OptionName.GUIDE) || GuideNames.FRIENDSHIP_IS_MAGIC;
 
-    const { data, status } = await axios.get('/appearances', {
-      responseType: 'json',
-      baseURL: env.BACKEND_BASE_URL,
-      params: { guide: guideName, q: query, size: SEARCH_PAGE_SIZE },
-    });
+    const url = new URL(`${env.BACKEND_BASE_URL.replace(/\/+$/, '')}/appearances`);
+    url.search = new URLSearchParams({ guide: guideName, q: query, size: String(SEARCH_PAGE_SIZE) }).toString();
+    const data = await getJson(url);
 
-    if (status !== 200 || !responseTypeGuard(data)) throw new Error(`Color Guide search failed (status ${status}): ${JSON.stringify(data)}`);
+    if (!responseTypeGuard(data)) throw new Error(`Color Guide search failed: ${JSON.stringify(data)}`);
 
     const [appearance] = data.appearances;
     if (!appearance) {
